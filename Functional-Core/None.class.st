@@ -4,10 +4,27 @@ None instance of <Optional>. Contains no value.
 Class {
 	#name : 'None',
 	#superclass : 'Option',
+	#classVars : [
+		'UniqueInstance'
+	],
 	#category : 'Functional-Core-OptionTag',
 	#package : 'Functional-Core',
 	#tag : 'OptionTag'
 }
+
+{ #category : 'instance creation' }
+None class >> new [
+	"Answer the singleton None instance."
+
+	^ self uniqueInstance
+]
+
+{ #category : 'instance creation' }
+None class >> uniqueInstance [
+	"Answer the singleton None instance, creating it on first use."
+
+	^ UniqueInstance ifNil: [ UniqueInstance := self basicNew ]
+]
 
 { #category : 'comparing' }
 None >> = anObject [
