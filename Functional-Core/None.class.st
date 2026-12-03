@@ -4,10 +4,34 @@ None instance of <Optional>. Contains no value.
 Class {
 	#name : 'None',
 	#superclass : 'Option',
+	#classVars : [
+		'UniqueInstance'
+	],
 	#category : 'Functional-Core-OptionTag',
 	#package : 'Functional-Core',
 	#tag : 'OptionTag'
 }
+
+{ #category : 'instance creation' }
+None class >> new [
+	"Answer the singleton None instance."
+
+	^ self uniqueInstance
+]
+
+{ #category : 'instance creation' }
+None class >> uniqueInstance [
+	"Answer the singleton None instance, creating it on first use."
+
+	^ UniqueInstance ifNil: [ UniqueInstance := self basicNew ]
+]
+
+{ #category : 'comparing' }
+None >> = anObject [
+	"Answer whether anObject is also a None."
+
+	^ self class = anObject class
+]
 
 { #category : 'comparing' }
 None >> contains: aValue [
@@ -52,6 +76,13 @@ None >> getOrDefault: aDefault [
 	^aDefault.
 ]
 
+{ #category : 'comparing' }
+None >> hash [
+	"Answer a hash consistent with =."
+
+	^ self class hash
+]
+
 { #category : 'testing' }
 None >> isDefined [
 
@@ -72,4 +103,18 @@ None >> map: aBlock [
 { #category : 'matching' }
 None >> matchSome: someblock none: noneBlock [
 	^ noneBlock value.
+]
+
+{ #category : 'printing' }
+None >> printOn: aStream [
+	"Print a readable representation of None."
+
+	aStream nextPutAll: 'None'
+]
+
+{ #category : 'accessing' }
+None >> value [
+	"<None> contains no value."
+
+	^ self error: 'None has no value'
 ]
