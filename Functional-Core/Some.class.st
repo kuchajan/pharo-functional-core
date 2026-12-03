@@ -26,6 +26,13 @@ Some class >> new: aValue [
 ]
 
 { #category : 'comparing' }
+Some >> = anObject [
+	"Answer whether anObject is a Some containing an equal value."
+
+	^ self class = anObject class and: [ val = anObject value ]
+]
+
+{ #category : 'comparing' }
 Some >> contains: aValue [
 	^ val = aValue.
 ]
@@ -68,6 +75,13 @@ Some >> getOrDefault: aDefault [
 	^val.
 ]
 
+{ #category : 'comparing' }
+Some >> hash [
+	"Answer a hash consistent with =."
+
+	^ self class hash bitXor: val hash
+]
+
 { #category : 'testing' }
 Some >> isDefined [
 
@@ -90,9 +104,25 @@ Some >> matchSome: someblock none: noneBlock [
 	^ someblock value: val.
 ]
 
+{ #category : 'printing' }
+Some >> printOn: aStream [
+	"Print a readable representation of this Some."
+
+	aStream nextPutAll: 'Some('.
+	val printOn: aStream.
+	aStream nextPut: $)
+]
+
 { #category : 'accessing' }
 Some >> val: aValue [
 <private>
 	val := aValue.
 
+]
+
+{ #category : 'accessing' }
+Some >> value [
+	"Return the value contained in this <Some>."
+
+	^ val
 ]

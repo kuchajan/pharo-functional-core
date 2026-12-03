@@ -23,6 +23,13 @@ Option class >> some: aValue [
 ]
 
 { #category : 'comparing' }
+Option >> = anObject [
+	"Answer whether anObject is an Option with the same content."
+
+	self subclassResponsibility
+]
+
+{ #category : 'comparing' }
 Option >> contains: aValue [
 	"Returns true if <Some> contains aValue, false in all other cases".
 	self subclassResponsibility.
@@ -69,6 +76,40 @@ Option >> getOrDefault: aDefault [
 	self subclassResponsibility.
 ]
 
+{ #category : 'accessing' }
+Option >> getOrElse: aDefault [
+	"Answer the contained value when present, otherwise aDefault."
+
+	^ self isDefined
+		  ifTrue: [ self value ]
+		  ifFalse: [ aDefault ]
+]
+
+{ #category : 'comparing' }
+Option >> hash [
+	"Answer a hash consistent with =."
+
+	self subclassResponsibility
+]
+
+{ #category : 'matching' }
+Option >> ifNone: aBlock [
+	"Evaluate aBlock when this option is empty. Answer its result, or nil."
+
+	^ self isDefined
+		  ifTrue: [ nil ]
+		  ifFalse: [ aBlock value ]
+]
+
+{ #category : 'matching' }
+Option >> ifSome: aBlock [
+	"Evaluate aBlock with the contained value when present. Answer its result, or nil."
+
+	^ self isDefined
+		  ifTrue: [ aBlock value: self value ]
+		  ifFalse: [ nil ]
+]
+
 { #category : 'testing' }
 Option >> isDefined [
 
@@ -89,4 +130,27 @@ Option >> map: aBlock [
 { #category : 'matching' }
 Option >> matchSome: someblock none: noneBlock [
 	self subclassResponsibility.
+]
+
+{ #category : 'printing' }
+Option >> printOn: aStream [
+	"Print a readable representation of this option."
+
+	self subclassResponsibility
+]
+
+{ #category : 'converting' }
+Option >> toEither: anError [
+	"Answer a left either with the contained value, or a right either with anError."
+
+	^ self isDefined
+		  ifTrue: [ Either left: self value ]
+		  ifFalse: [ Either right: anError ]
+]
+
+{ #category : 'accessing' }
+Option >> value [
+	"Return the value contained in this option. <None> signals an error."
+
+	self subclassResponsibility
 ]
