@@ -24,6 +24,37 @@ Either class >> right: aVal [
 	^ EitherRight new val: aVal
 ]
 
+{ #category : 'instance creation' }
+Either class >> sequence: aCollection [
+	"Answer a Left holding the values of aCollection when every element is a Left,
+	otherwise the first Right."
+
+	| values |
+	values := OrderedCollection new.
+	aCollection do: [ :each |
+			each isLeft ifFalse: [ ^ each ].
+			values add: each value ].
+	^ self left: values asArray
+]
+
+{ #category : 'instance creation' }
+Either class >> traverse: aCollection using: aBlock [
+	"Apply aBlock to every element and answer a Left holding the results when every
+	application answers a Left, otherwise the first Right."
+
+	^ self sequence: (aCollection collect: aBlock)
+]
+
+{ #category : 'instance creation' }
+Either class >> zip: anEither with: anotherEither [
+	"Answer a Left holding both values when both eithers are Left, otherwise the
+	first Right."
+
+	anEither isLeft ifFalse: [ ^ anEither ].
+	anotherEither isLeft ifFalse: [ ^ anotherEither ].
+	^ self left: (Array with: anEither value with: anotherEither value)
+]
+
 { #category : 'comparing' }
 Either >> = anObject [
 	"Answer whether anObject is the same side of Either with an equal value."
@@ -134,4 +165,12 @@ Either >> value [
 	"Return the value contained in this either side."
 
 	^ val
+]
+
+{ #category : 'converting' }
+Either >> zip: anEither [
+	"Answer a Left holding both values when both eithers are Left, otherwise the
+	first Right."
+
+	^ self class zip: self with: anEither
 ]
