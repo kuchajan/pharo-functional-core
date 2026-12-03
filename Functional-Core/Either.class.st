@@ -12,14 +12,16 @@ Class {
 	#tag : 'EitherTag'
 }
 
-{ #category : 'instance' }
+{ #category : 'instance creation' }
 Either class >> left: aVal [
-	EitherLeft new val: aVal.
+
+	^ EitherLeft new val: aVal
 ]
 
-{ #category : 'instance' }
+{ #category : 'instance creation' }
 Either class >> right: aVal [
-	EitherRight new val: aVal.
+
+	^ EitherRight new val: aVal
 ]
 
 { #category : 'converting' }
