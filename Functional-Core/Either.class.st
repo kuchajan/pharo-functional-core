@@ -63,5 +63,13 @@ Either >> mapRight: aBlock [
 { #category : 'accessing' }
 Either >> val: anObject [
 
+	<private>
 	val := anObject
+]
+
+{ #category : 'accessing' }
+Either >> value [
+	"Return the value contained in this either side."
+
+	^ val
 ]
