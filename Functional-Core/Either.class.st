@@ -24,6 +24,13 @@ Either class >> right: aVal [
 	^ EitherRight new val: aVal
 ]
 
+{ #category : 'comparing' }
+Either >> = anObject [
+	"Answer whether anObject is the same side of Either with an equal value."
+
+	^ self class = anObject class and: [ val = anObject value ]
+]
+
 { #category : 'converting' }
 Either >> flatMapLeft: aBlock [
 	"Maps the value via the block if this is instance of <EitherLeft> and returns the result, otherwise returns itself with no changes."
@@ -34,6 +41,13 @@ Either >> flatMapLeft: aBlock [
 Either >> flatMapRight: aBlock [
 	"Maps the value via the block if this is instance of <EitherRight> and returns the result, otherwise returns itself with no changes."
 	^ self subclassResponsibility.
+]
+
+{ #category : 'comparing' }
+Either >> hash [
+	"Answer a hash consistent with =."
+
+	^ self class hash bitXor: val hash
 ]
 
 { #category : 'testing' }
@@ -60,8 +74,23 @@ Either >> mapRight: aBlock [
 	^ self subclassResponsibility.
 ]
 
+{ #category : 'printing' }
+Either >> printOn: aStream [
+	"Print a readable representation of this either side."
+
+	self subclassResponsibility
+]
+
 { #category : 'accessing' }
 Either >> val: anObject [
 
+	<private>
 	val := anObject
+]
+
+{ #category : 'accessing' }
+Either >> value [
+	"Return the value contained in this either side."
+
+	^ val
 ]

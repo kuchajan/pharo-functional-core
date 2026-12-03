@@ -23,6 +23,13 @@ Option class >> some: aValue [
 ]
 
 { #category : 'comparing' }
+Option >> = anObject [
+	"Answer whether anObject is an Option with the same content."
+
+	self subclassResponsibility
+]
+
+{ #category : 'comparing' }
 Option >> contains: aValue [
 	"Returns true if <Some> contains aValue, false in all other cases".
 	self subclassResponsibility.
@@ -69,6 +76,13 @@ Option >> getOrDefault: aDefault [
 	self subclassResponsibility.
 ]
 
+{ #category : 'comparing' }
+Option >> hash [
+	"Answer a hash consistent with =."
+
+	self subclassResponsibility
+]
+
 { #category : 'testing' }
 Option >> isDefined [
 
@@ -89,4 +103,18 @@ Option >> map: aBlock [
 { #category : 'matching' }
 Option >> matchSome: someblock none: noneBlock [
 	self subclassResponsibility.
+]
+
+{ #category : 'printing' }
+Option >> printOn: aStream [
+	"Print a readable representation of this option."
+
+	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+Option >> value [
+	"Return the value contained in this option. <None> signals an error."
+
+	self subclassResponsibility
 ]
