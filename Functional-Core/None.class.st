@@ -10,6 +10,13 @@ Class {
 }
 
 { #category : 'comparing' }
+None >> = anObject [
+	"Answer whether anObject is also a None."
+
+	^ self class = anObject class
+]
+
+{ #category : 'comparing' }
 None >> contains: aValue [
 	"Returns true if <Some> contains aValue, false in all other cases".
 	^ false.
@@ -52,6 +59,13 @@ None >> getOrDefault: aDefault [
 	^aDefault.
 ]
 
+{ #category : 'comparing' }
+None >> hash [
+	"Answer a hash consistent with =."
+
+	^ self class hash
+]
+
 { #category : 'testing' }
 None >> isDefined [
 
@@ -72,6 +86,13 @@ None >> map: aBlock [
 { #category : 'matching' }
 None >> matchSome: someblock none: noneBlock [
 	^ noneBlock value.
+]
+
+{ #category : 'printing' }
+None >> printOn: aStream [
+	"Print a readable representation of None."
+
+	aStream nextPutAll: 'None'
 ]
 
 { #category : 'accessing' }
