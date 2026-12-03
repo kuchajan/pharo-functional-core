@@ -90,3 +90,10 @@ Option >> map: aBlock [
 Option >> matchSome: someblock none: noneBlock [
 	self subclassResponsibility.
 ]
+
+{ #category : 'accessing' }
+Option >> value [
+	"Return the value contained in this option. <None> signals an error."
+
+	self subclassResponsibility
+]
