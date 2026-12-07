@@ -1,9 +1,6 @@
 # pharo-functional-core
 
-Small functional types for Pharo: `Option` for optional values, `Either` for
-values that may fail, `Try` for computations that may raise, and `Validation`
-for results that collect every error, plus a set of combinators to work with
-them instead of `nil` and exceptions.
+Small functional types for Pharo: `Option` for optional values, `Either` for values that may fail, `Try` for computations that may raise, and `Validation` for results that collect every error, plus a set of combinators to work with them instead of `nil` and exceptions.
 
 ## Installation
 
@@ -27,8 +24,7 @@ Option some: 5          "=> Some(5)"
 Option none             "=> None"
 ```
 
-Construction goes through `Option some:` and `Option none`; `None` is a
-singleton, so `Option none == Option none`.
+Construction goes through `Option some:` and `Option none`; `None` is a singleton, so `Option none == Option none`.
 
 ### Creating and inspecting
 
@@ -95,8 +91,7 @@ singleton, so `Option none == Option none`.
 
 ## Either
 
-An `Either` is a `Left` or a `Right`. By convention in this library the left
-side is the desired value and the right side carries the error.
+An `Either` is a `Left` or a `Right`. By convention in this library the left side is the desired value and the right side carries the error.
 
 ```smalltalk
 Either left: 5           "=> Left(5)"
@@ -146,8 +141,7 @@ Either right: 'error'    "=> Right('error')"
 
 ## Try
 
-`Try` wraps a computation: it is either a `TrySuccess` holding the result or a
-`TryFailure` holding the `Error` that was raised.
+`Try` wraps a computation: it is either a `TrySuccess` holding the result or a `TryFailure` holding the `Error` that was raised.
 
 ```smalltalk
 Try block: [ 1 + 1 ]         "=> Success(2)"
@@ -219,9 +213,7 @@ Try traverse: #(1 2 3) using: [ :v | Try success: v * 2 ]
 
 ## Validation
 
-`Validation` is either a `ValidationValid` holding a value or a
-`ValidationInvalid` holding every error found. Unlike `Either` it does not stop
-at the first error, so combining validations accumulates them.
+`Validation` is either a `ValidationValid` holding a value or a `ValidationInvalid` holding every error found. Unlike `Either` it does not stop at the first error, so combining validations accumulates them.
 
 ```smalltalk
 Validation valid: 5                            "=> Valid(5)"
@@ -292,9 +284,7 @@ Validation traverse: #(1 2 3) using: [ :v |
 
 ## Equality and printing
 
-`Option`, `Either`, `Try` and `Validation` compare and hash by content, so two
-independently constructed values with the same content are equal and can be
-used as `Dictionary` keys.
+`Option`, `Either`, `Try` and `Validation` compare and hash by content, so two independently constructed values with the same content are equal and can be used as `Dictionary` keys.
 
 ```smalltalk
 (Option some: 5) = (Option some: 5)      "=> true"
