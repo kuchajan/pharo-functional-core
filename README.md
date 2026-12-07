@@ -1,6 +1,6 @@
 # pharo-functional-core
 
-Small functional types for Pharo: `Option` for optional values and `Either` for values that may fail, plus a set of combinators to work with them instead of `nil` and exceptions.
+Small functional types for Pharo: `Option` for optional values, `Either` for values that may fail, `Try` for computations that may raise, and `Validation` for results that collect every error, plus a set of combinators to work with them instead of `nil` and exceptions.
 
 ## Installation
 
@@ -166,29 +166,180 @@ Either traverse: #(1 2 3) using: [ :v | Either left: v * 2 ]
 (Either right: 'error') toOption "=> None"
 ```
 
+## Try
+
+`Try` wraps a computation: it is either a `TrySuccess` holding the result or a `TryFailure` holding the `Error` that was raised.
+
+```smalltalk
+Try block: [ 1 + 1 ]         "=> Success(2)"
+Try block: [ 1 / 0 ]         "=> Failure(ZeroDivide)"
+Try success: 5               "=> Success(5)"
+Try failure: ZeroDivide new  "=> Failure(ZeroDivide)"
+```
+
+### Inspecting
+
+```smalltalk
+(Try success: 5) isSuccess      "=> true"
+(Try success: 5) isFailure      "=> false"
+
+(Try success: 5) value          "=> 5"
+(Try block: [ 1 / 0 ]) value    "=> signals ZeroDivide"
+(Try block: [ 1 / 0 ]) error    "=> ZeroDivide"
+(Try success: 5) error          "=> signals Error: 'A successful Try carries no error'"
+```
+
+### Extracting values
+
+```smalltalk
+(Try success: 5) getOrElse: 0                   "=> 5"
+(Try failure: ZeroDivide new) getOrElse: 0      "=> 0"
+
+(Try success: 5) ifSuccess: [ :v | v + 1 ]      "=> 6"
+(Try failure: ZeroDivide new) ifSuccess: [ :v | v + 1 ]  "=> nil"
+(Try success: 5) ifFailure: [ :e | 0 ]          "=> nil"
+(Try failure: ZeroDivide new) ifFailure: [ :e | 0 ]      "=> 0"
+```
+
+### Transforming
+
+```smalltalk
+(Try success: 5) map: [ :v | v * 2 ]           "=> Success(10)"
+(Try success: 5) map: [ :v | v / 0 ]           "=> Failure(ZeroDivide)"
+(Try failure: ZeroDivide new) map: [ :v | v * 2 ]  "=> Failure(ZeroDivide)"
+
+(Try success: 5) flatMap: [ :v | Try success: v + 1 ]  "=> Success(6)"
+
+(Try block: [ 1 / 0 ]) recover: [ :e | 0 ]              "=> Success(0)"
+(Try block: [ 1 / 0 ]) recoverWith: [ :e | Try success: 0 ]  "=> Success(0)"
+```
+
+### Combining
+
+```smalltalk
+Try sequence: { Try success: 1. Try success: 2 }   "=> Success(#(1 2))"
+Try sequence: { Try success: 1. Try failure: ZeroDivide new }
+	"=> Failure(ZeroDivide)"
+
+Try traverse: #(1 2 3) using: [ :v | Try success: v * 2 ]
+	"=> Success(#(2 4 6))"
+
+(Try success: 1) zip: (Try success: 2)                "=> Success(#(1 2))"
+(Try success: 1) zip: (Try failure: ZeroDivide new)   "=> Failure(ZeroDivide)"
+```
+
+### Converting
+
+```smalltalk
+(Try success: 5) toOption             "=> Some(5)"
+(Try failure: ZeroDivide new) toOption  "=> None"
+
+(Try success: 5) toEither             "=> Left(5)"
+(Try failure: ZeroDivide new) toEither  "=> Right(ZeroDivide)"
+```
+
+## Validation
+
+`Validation` is either a `ValidationValid` holding a value or a `ValidationInvalid` holding every error found. Unlike `Either` it does not stop at the first error, so combining validations accumulates them.
+
+```smalltalk
+Validation valid: 5                            "=> Valid(5)"
+Validation invalid: 'bad name'                 "=> Invalid('bad name')"
+Validation invalidAll: #('bad name' 'bad age') "=> Invalid('bad name', 'bad age')"
+```
+
+### Inspecting
+
+```smalltalk
+(Validation valid: 5) isValid       "=> true"
+(Validation valid: 5) isInvalid     "=> false"
+
+(Validation valid: 5) value          "=> 5"
+(Validation invalid: 'bad') value    "=> signals Error: 'An invalid validation has no value'"
+(Validation valid: 5) errors         "=> #()"
+(Validation invalid: 'bad') errors   "=> #('bad')"
+```
+
+### Extracting values
+
+```smalltalk
+(Validation valid: 5) getOrElse: 0        "=> 5"
+(Validation invalid: 'bad') getOrElse: 0  "=> 0"
+
+(Validation valid: 5) ifValid: [ :v | v + 1 ]      "=> 6"
+(Validation invalid: 'bad') ifValid: [ :v | v + 1 ]  "=> nil"
+(Validation valid: 5) ifInvalid: [ :errors | 0 ]     "=> nil"
+(Validation invalid: 'bad') ifInvalid: [ :errors | errors ]  "=> #('bad')"
+```
+
+### Transforming
+
+```smalltalk
+(Validation valid: 5) map: [ :v | v * 2 ]        "=> Valid(10)"
+(Validation invalid: 'bad') map: [ :v | v * 2 ]  "=> Invalid('bad')"
+
+(Validation invalidAll: #('a' 'b')) mapErrors: [ :errors |
+	errors collect: [ :each | each asUppercase ] ]   "=> Invalid('A', 'B')"
+
+(Validation valid: 5) flatMap: [ :v | Validation valid: v + 1 ]   "=> Valid(6)"
+(Validation valid: 5) flatMap: [ :v | Validation invalid: 'bad' ] "=> Invalid('bad')"
+```
+
+### Combining
+
+```smalltalk
+((Validation invalid: 'name') zip: (Validation invalid: 'age'))
+	"=> Invalid('name', 'age')"
+
+Validation sequence: { Validation valid: 1. Validation invalid: 'a'. Validation invalid: 'b' }
+	"=> Invalid('a', 'b')"
+
+Validation traverse: #(1 2 3) using: [ :v |
+	v even ifTrue: [ Validation valid: v ] ifFalse: [ Validation invalid: v ] ]
+	"=> Invalid(1, 3)"
+```
+
+### Converting
+
+```smalltalk
+(Validation valid: 5) toOption        "=> Some(5)"
+(Validation invalid: 'bad') toOption  "=> None"
+
+(Validation valid: 5) toEither        "=> Left(5)"
+(Validation invalid: 'bad') toEither  "=> Right(#('bad'))"
+```
+
 ## Equality and printing
 
-`Option` and `Either` compare and hash by content, so two independently constructed values with the same content are equal and can be used as `Dictionary` keys.
+`Option`, `Either`, `Try` and `Validation` compare and hash by content, so two independently constructed values with the same content are equal and can be used as `Dictionary` keys.
 
 ```smalltalk
 (Option some: 5) = (Option some: 5)      "=> true"
 (Option none) = (Option none)            "=> true"
 (Either left: 5) = (Either left: 5)      "=> true"
 (Either left: 5) = (Either right: 5)     "=> false"
+(Try success: 5) = (Try success: 5)      "=> true"
+(Validation invalid: 'a') = (Validation invalid: 'a')  "=> true"
 
 (Option some: 5) printString      "=> 'Some(5)'"
 (Option none) printString         "=> 'None'"
 (Either left: 5) printString      "=> 'Left(5)'"
 (Either right: 'error') printString  "=> 'Right(''error'')'"
+(Try success: 5) printString      "=> 'Success(5)'"
+(Try block: [ 1 / 0 ]) printString  "=> 'Failure(ZeroDivide)'"
+(Validation valid: 5) printString "=> 'Valid(5)'"
+(Validation invalid: 'bad') printString  "=> 'Invalid(''bad'')'"
 ```
 
 ## Tests
 
-The test package `Functional-Core-Tests` covers both types:
+The test package `Functional-Core-Tests` covers all four types:
 
 ```smalltalk
-OptionTest suite debug    "25 tests for Option"
-EitherTest suite debug    "16 tests for Either"
+OptionTest suite debug      "22 tests for Option"
+EitherTest suite debug      "13 tests for Either"
+TryTest suite debug         "19 tests for Try"
+ValidationTest suite debug  "17 tests for Validation"
 ```
 
 In the Test Runner, select the `Functional-Core-Tests` package instead.
