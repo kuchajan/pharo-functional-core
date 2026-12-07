@@ -44,3 +44,12 @@ EitherLeft >> mapRight: aBlock [
 	"Maps the value via the block if this is instance of <EitherRight> and returns a new instance of <EitherRight> with result value, otherwise returns itself with no changes."
 	^ self.
 ]
+
+{ #category : 'printing' }
+EitherLeft >> printOn: aStream [
+	"Print a readable representation of this left side."
+
+	aStream nextPutAll: 'Left('.
+	val printOn: aStream.
+	aStream nextPut: $)
+]
