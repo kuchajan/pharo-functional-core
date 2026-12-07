@@ -1,8 +1,6 @@
 # pharo-functional-core
 
-Small functional types for Pharo: `Option` for optional values and `Either` for
-values that may fail, plus a set of combinators to work with them instead of
-`nil` and exceptions.
+Small functional types for Pharo: `Option` for optional values and `Either` for values that may fail, plus a set of combinators to work with them instead of `nil` and exceptions.
 
 ## Installation
 
@@ -26,8 +24,7 @@ Option some: 5          "=> Some(5)"
 Option none             "=> None"
 ```
 
-Construction goes through `Option some:` and `Option none`; `None` is a
-singleton, so `Option none == Option none`.
+Construction goes through `Option some:` and `Option none`; `None` is a singleton, so `Option none == Option none`.
 
 ### Creating and inspecting
 
@@ -94,8 +91,7 @@ singleton, so `Option none == Option none`.
 
 ## Either
 
-An `Either` is a `Left` or a `Right`. By convention in this library the left
-side is the desired value and the right side carries the error.
+An `Either` is a `Left` or a `Right`. By convention in this library the left side is the desired value and the right side carries the error.
 
 ```smalltalk
 Either left: 5           "=> Left(5)"
@@ -145,9 +141,7 @@ Either right: 'error'    "=> Right('error')"
 
 ## Equality and printing
 
-`Option` and `Either` compare and hash by content, so two independently
-constructed values with the same content are equal and can be used as `Dictionary`
-keys.
+`Option` and `Either` compare and hash by content, so two independently constructed values with the same content are equal and can be used as `Dictionary` keys.
 
 ```smalltalk
 (Option some: 5) = (Option some: 5)      "=> true"
