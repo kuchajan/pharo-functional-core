@@ -32,6 +32,13 @@ Either >> = anObject [
 ]
 
 { #category : 'converting' }
+Either >> flatMap: aBlock [
+	"Map the desired (left) value to another either. A right side is returned unchanged."
+
+	^ self flatMapLeft: aBlock
+]
+
+{ #category : 'converting' }
 Either >> flatMapLeft: aBlock [
 	"Maps the value via the block if this is instance of <EitherLeft> and returns the result, otherwise returns itself with no changes."
 	^ self subclassResponsibility.
@@ -41,6 +48,24 @@ Either >> flatMapLeft: aBlock [
 Either >> flatMapRight: aBlock [
 	"Maps the value via the block if this is instance of <EitherRight> and returns the result, otherwise returns itself with no changes."
 	^ self subclassResponsibility.
+]
+
+{ #category : 'converting' }
+Either >> foldLeft: leftBlock right: rightBlock [
+	"Fold this either by applying the block matching its side."
+
+	^ self isLeft
+		  ifTrue: [ leftBlock value: val ]
+		  ifFalse: [ rightBlock value: val ]
+]
+
+{ #category : 'accessing' }
+Either >> getOrElse: aDefault [
+	"Answer the value of the desired (left) side, otherwise aDefault."
+
+	^ self isLeft
+		  ifTrue: [ val ]
+		  ifFalse: [ aDefault ]
 ]
 
 { #category : 'comparing' }
@@ -63,6 +88,13 @@ Either >> isRight [
 ]
 
 { #category : 'converting' }
+Either >> map: aBlock [
+	"Map the desired (left) value. A right side is returned unchanged."
+
+	^ self mapLeft: aBlock
+]
+
+{ #category : 'converting' }
 Either >> mapLeft: aBlock [
 	"Maps the value via the block if this is instance of <EitherLeft> and returns a new instance of <EitherLeft>, otherwise returns itself with no changes."
 	^ self subclassResponsibility.
@@ -79,6 +111,15 @@ Either >> printOn: aStream [
 	"Print a readable representation of this either side."
 
 	self subclassResponsibility
+]
+
+{ #category : 'converting' }
+Either >> toOption [
+	"Answer a Some with the left value, or None for a right side."
+
+	^ self isLeft
+		  ifTrue: [ Option some: val ]
+		  ifFalse: [ Option none ]
 ]
 
 { #category : 'accessing' }

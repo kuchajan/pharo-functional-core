@@ -76,11 +76,38 @@ Option >> getOrDefault: aDefault [
 	self subclassResponsibility.
 ]
 
+{ #category : 'accessing' }
+Option >> getOrElse: aDefault [
+	"Answer the contained value when present, otherwise aDefault."
+
+	^ self isDefined
+		  ifTrue: [ self value ]
+		  ifFalse: [ aDefault ]
+]
+
 { #category : 'comparing' }
 Option >> hash [
 	"Answer a hash consistent with =."
 
 	self subclassResponsibility
+]
+
+{ #category : 'matching' }
+Option >> ifNone: aBlock [
+	"Evaluate aBlock when this option is empty. Answer its result, or nil."
+
+	^ self isDefined
+		  ifTrue: [ nil ]
+		  ifFalse: [ aBlock value ]
+]
+
+{ #category : 'matching' }
+Option >> ifSome: aBlock [
+	"Evaluate aBlock with the contained value when present. Answer its result, or nil."
+
+	^ self isDefined
+		  ifTrue: [ aBlock value: self value ]
+		  ifFalse: [ nil ]
 ]
 
 { #category : 'testing' }
@@ -110,6 +137,15 @@ Option >> printOn: aStream [
 	"Print a readable representation of this option."
 
 	self subclassResponsibility
+]
+
+{ #category : 'converting' }
+Option >> toEither: anError [
+	"Answer a left either with the contained value, or a right either with anError."
+
+	^ self isDefined
+		  ifTrue: [ Either left: self value ]
+		  ifFalse: [ Either right: anError ]
 ]
 
 { #category : 'accessing' }
