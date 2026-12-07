@@ -15,11 +15,40 @@ Option class >> none [
 
 ]
 
+{ #category : 'instance creation' }
+Option class >> sequence: aCollection [
+	"Answer a Some holding the values of aCollection when every element is a Some,
+	otherwise None."
+
+	| values |
+	values := OrderedCollection new.
+	aCollection do: [ :each |
+			each isDefined ifFalse: [ ^ self none ].
+			values add: each value ].
+	^ self some: values asArray
+]
+
 { #category : 'instance' }
 Option class >> some: aValue [
 	"^ Some new instVarNamed: 'val' put: aValue."
 	^ Some new: aValue.
 
+]
+
+{ #category : 'instance creation' }
+Option class >> traverse: aCollection using: aBlock [
+	"Apply aBlock to every element and answer a Some holding the results when every
+	application answers a Some, otherwise None."
+
+	^ self sequence: (aCollection collect: aBlock)
+]
+
+{ #category : 'instance creation' }
+Option class >> zip: anOption with: anotherOption [
+	"Answer a Some holding both values when both options are Some, otherwise None."
+
+	(anOption isDefined and: [ anotherOption isDefined ]) ifFalse: [ ^ self none ].
+	^ self some: (Array with: anOption value with: anotherOption value)
 ]
 
 { #category : 'comparing' }
@@ -153,4 +182,11 @@ Option >> value [
 	"Return the value contained in this option. <None> signals an error."
 
 	self subclassResponsibility
+]
+
+{ #category : 'converting' }
+Option >> zip: anOption [
+	"Answer a Some holding both values when both options are Some, otherwise None."
+
+	^ self class zip: self with: anOption
 ]

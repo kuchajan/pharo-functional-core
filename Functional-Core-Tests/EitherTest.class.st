@@ -100,6 +100,24 @@ EitherTest >> testRightConstruction [
 ]
 
 { #category : 'tests' }
+EitherTest >> testSequence [
+
+	| result |
+	result := Either sequence: {
+			          (Either left: 1).
+			          (Either left: 2) }.
+	self assert: result isLeft.
+	self assert: result value equals: #( 1 2 ).
+	self
+		assert: (Either sequence: {
+					 (Either left: 1).
+					 (Either right: 'first').
+					 (Either right: 'second') }) value
+		equals: 'first'.
+	self assert: (Either sequence: #(  )) value equals: #(  )
+]
+
+{ #category : 'tests' }
 EitherTest >> testToOption [
 	self assert: ((Either left: 5) toOption) value equals: 5.
 	self assert: (Either right: 'error') toOption isEmpty
@@ -107,8 +125,28 @@ EitherTest >> testToOption [
 ]
 
 { #category : 'tests' }
+EitherTest >> testTraverse [
+
+	self assert: (Either traverse: #( 1 2 3 ) using: [ :each | Either left: each * 2 ]) value equals: #( 2 4 6 ).
+	self
+		assert: (Either traverse: #( 1 2 3 ) using: [ :each |
+					 each = 2
+						 ifTrue: [ Either right: 'odd' ]
+						 ifFalse: [ Either left: each ] ]) value
+		equals: 'odd'
+]
+
+{ #category : 'tests' }
 EitherTest >> testValue [
 	self assert: (Either left: 5) value equals: 5.
 	self assert: (Either right: 'error') value equals: 'error'
 
+]
+
+{ #category : 'tests' }
+EitherTest >> testZip [
+
+	self assert: ((Either left: 1) zip: (Either left: 2)) value equals: #( 1 2 ).
+	self assert: ((Either left: 1) zip: (Either right: 'error')) value equals: 'error'.
+	self assert: ((Either right: 'first') zip: (Either right: 'second')) value equals: 'first'
 ]
