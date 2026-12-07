@@ -68,7 +68,9 @@ None >> flatMap: aBlock [
 
 { #category : 'converting' }
 None >> fold: aBlock ifEmpty: anEmpty [
-	^ anEmpty.
+	"Answer the result of evaluating the empty branch."
+
+	^ anEmpty value
 ]
 
 { #category : 'accessing' }
