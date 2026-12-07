@@ -73,3 +73,10 @@ None >> map: aBlock [
 None >> matchSome: someblock none: noneBlock [
 	^ noneBlock value.
 ]
+
+{ #category : 'accessing' }
+None >> value [
+	"<None> contains no value."
+
+	^ self error: 'None has no value'
+]

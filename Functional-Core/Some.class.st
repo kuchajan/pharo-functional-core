@@ -96,3 +96,10 @@ Some >> val: aValue [
 	val := aValue.
 
 ]
+
+{ #category : 'accessing' }
+Some >> value [
+	"Return the value contained in this <Some>."
+
+	^ val
+]
