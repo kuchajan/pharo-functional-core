@@ -150,6 +150,22 @@ OptionTest >> testPrintString [
 ]
 
 { #category : 'tests' }
+OptionTest >> testSequence [
+
+	| result |
+	result := Option sequence: {
+			          (Option some: 1).
+			          (Option some: 2) }.
+	self assert: result isDefined.
+	self assert: result value equals: #( 1 2 ).
+	self assert: (Option sequence: {
+				 (Option some: 1).
+				 Option none }) isEmpty.
+	self assert: (Option sequence: #(  )) isDefined.
+	self assert: (Option sequence: #(  )) value equals: #(  )
+]
+
+{ #category : 'tests' }
 OptionTest >> testSomeConstruction [
 	| some |
 	some := Option some: 5.
@@ -169,7 +185,26 @@ OptionTest >> testToEither [
 ]
 
 { #category : 'tests' }
+OptionTest >> testTraverse [
+
+	self assert: (Option traverse: #( 1 2 3 ) using: [ :each | Option some: each * 2 ]) value equals: #( 2 4 6 ).
+	self assert: (Option traverse: #( 1 2 3 ) using: [ :each |
+				 each = 2
+					 ifTrue: [ Option none ]
+					 ifFalse: [ Option some: each ] ]) isEmpty
+]
+
+{ #category : 'tests' }
 OptionTest >> testValue [
 	self assert: (Option some: 5) value equals: 5
 
+]
+
+{ #category : 'tests' }
+OptionTest >> testZip [
+
+	self assert: ((Option some: 1) zip: (Option some: 2)) value equals: #( 1 2 ).
+	self assert: ((Option some: 1) zip: Option none) isEmpty.
+	self assert: (Option none zip: (Option some: 2)) isEmpty.
+	self assert: (Option zip: Option none with: Option none) isEmpty
 ]

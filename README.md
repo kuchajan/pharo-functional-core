@@ -82,6 +82,20 @@ Construction goes through `Option some:` and `Option none`; `None` is a singleto
 (Option some: 5) filterNot: [ :v | v > 10 ] "=> Some(5)"
 ```
 
+### Combining
+
+```smalltalk
+Option sequence: { Option some: 1. Option some: 2 }   "=> Some(#(1 2))"
+Option sequence: { Option some: 1. Option none }      "=> None"
+
+Option traverse: #(1 2 3) using: [ :v | Option some: v * 2 ]
+	"=> Some(#(2 4 6))"
+
+(Option some: 1) zip: (Option some: 2)                "=> Some(#(1 2))"
+(Option some: 1) zip: Option none                     "=> None"
+Option zip: Option none with: (Option some: 2)        "=> None"
+```
+
 ### Converting
 
 ```smalltalk
@@ -120,6 +134,19 @@ Either right: 'error'    "=> Right('error')"
 (Either right: 'error') mapRight: [ :e | e , '!' ]  "=> Right('error!')"
 
 (Either left: 5) mapRight: [ :e | e , '!' ]       "=> Left(5)"
+```
+
+### Combining
+
+```smalltalk
+Either sequence: { Either left: 1. Either left: 2 }        "=> Left(#(1 2))"
+Either sequence: { Either left: 1. Either right: 'error' } "=> Right('error')"
+
+Either traverse: #(1 2 3) using: [ :v | Either left: v * 2 ]
+	"=> Left(#(2 4 6))"
+
+(Either left: 1) zip: (Either left: 2)        "=> Left(#(1 2))"
+(Either left: 1) zip: (Either right: 'error') "=> Right('error')"
 ```
 
 ### Extracting values
