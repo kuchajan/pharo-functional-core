@@ -1,1 +1,1 @@
-Package { #name : #BaselineOfFunctionalCore }
+Package { #name : 'BaselineOfFunctionalCore' }
